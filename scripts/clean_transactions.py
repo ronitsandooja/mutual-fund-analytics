@@ -1,46 +1,47 @@
-import pandas as pd
 import os
+import pandas as pd
 
-os.makedirs("data/processed", exist_ok=True)
+INPUT_FILE = "data/raw/08_investor_transactions.csv"
+OUTPUT_FILE = "data/processed/investor_transactions_clean.csv"
 
-df = pd.read_csv("data/raw/08_investor_transactions.csv")
 
-print("Original Shape:", df.shape)
+def clean_transactions():
+    df = pd.read_csv(INPUT_FILE)
 
-# Standardize transaction types
-df["transaction_type"] = (
-    df["transaction_type"]
-    .str.strip()
-    .str.lower()
-)
+    original_rows = len(df)
 
-mapping = {
-    "sip": "SIP",
-    "lumpsum": "Lumpsum",
-    "redemption": "Redemption"
-}
+    mapping = {
+        "sip": "SIP",
+        "lumpsum": "Lumpsum",
+        "redemption": "Redemption"
+    }
 
-df["transaction_type"] = df["transaction_type"].replace(mapping)
+    df["transaction_type"] = (
+        df["transaction_type"]
+        .astype(str)
+        .str.strip()
+        .str.lower()
+        .replace(mapping)
+    )
 
-# Keep positive amounts only
-df = df[df["amount_inr"] > 0]
+    df = df[df["amount_inr"] > 0]
 
-# Convert date
-df["transaction_date"] = pd.to_datetime(
-    df["transaction_date"],
-    errors="coerce"
-)
+    df["transaction_date"] = pd.to_datetime(
+        df["transaction_date"],
+        errors="coerce"
+    )
 
-# Show KYC values
-print("\nUnique KYC Status:")
-print(df["kyc_status"].unique())
+    print("\nKYC Status Values:")
+    print(df["kyc_status"].value_counts())
 
-print("\nCleaned Shape:", df.shape)
+    os.makedirs("data/processed", exist_ok=True)
 
-# Save
-df.to_csv(
-    "data/processed/investor_transactions_clean.csv",
-    index=False
-)
+    df.to_csv(OUTPUT_FILE, index=False)
 
-print("✅ investor_transactions_clean.csv saved successfully.")
+    print(f"\nOriginal rows : {original_rows}")
+    print(f"Final rows    : {len(df)}")
+    print(f"Saved to      : {OUTPUT_FILE}")
+
+
+if __name__ == "__main__":
+    clean_transactions()

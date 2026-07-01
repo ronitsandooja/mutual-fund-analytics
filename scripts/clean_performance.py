@@ -1,47 +1,44 @@
-import pandas as pd
 import os
+import pandas as pd
 
-os.makedirs("data/processed", exist_ok=True)
+INPUT_FILE = "data/raw/07_scheme_performance.csv"
+OUTPUT_FILE = "data/processed/scheme_performance_clean.csv"
 
-df = pd.read_csv("data/raw/07_scheme_performance.csv")
 
-print("Original Shape:", df.shape)
+def clean_performance():
+    df = pd.read_csv(INPUT_FILE)
 
-# Return columns
-return_cols = [
-    "return_1yr_pct",
-    "return_3yr_pct",
-    "return_5yr_pct"
-]
+    original_rows = len(df)
 
-# Convert returns to numeric
-for col in return_cols:
-    df[col] = pd.to_numeric(
-        df[col],
-        errors="coerce"
-    )
+    return_columns = [
+        "return_1yr_pct",
+        "return_3yr_pct",
+        "return_5yr_pct"
+    ]
 
-# Find rows with missing return values
-invalid_returns = df[df[return_cols].isnull().any(axis=1)]
+    for column in return_columns:
+        df[column] = pd.to_numeric(
+            df[column],
+            errors="coerce"
+        )
 
-print("\nInvalid Return Rows:")
-print(invalid_returns)
+    invalid_returns = df[df[return_columns].isnull().any(axis=1)]
 
-# Expense ratio validation
-anomalies = df[
-    (df["expense_ratio_pct"] < 0.1) |
-    (df["expense_ratio_pct"] > 2.5)
-]
+    expense_anomalies = df[
+        (df["expense_ratio_pct"] < 0.1)
+        | (df["expense_ratio_pct"] > 2.5)
+    ]
 
-print("\nExpense Ratio Anomalies:")
-print(anomalies)
+    print(f"Invalid return records : {len(invalid_returns)}")
+    print(f"Expense anomalies      : {len(expense_anomalies)}")
 
-print("\nCleaned Shape:", df.shape)
+    os.makedirs("data/processed", exist_ok=True)
 
-# Save
-df.to_csv(
-    "data/processed/scheme_performance_clean.csv",
-    index=False
-)
+    df.to_csv(OUTPUT_FILE, index=False)
 
-print("✅ scheme_performance_clean.csv saved successfully.")
+    print(f"Rows processed : {original_rows}")
+    print(f"Saved to       : {OUTPUT_FILE}")
+
+
+if __name__ == "__main__":
+    clean_performance()

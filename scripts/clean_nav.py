@@ -1,15 +1,14 @@
 import os
 import pandas as pd
 
-
 INPUT_FILE = "data/raw/02_nav_history.csv"
 OUTPUT_FILE = "data/processed/nav_history_clean.csv"
 
 
-def clean_nav_data():
+def clean_nav():
     df = pd.read_csv(INPUT_FILE)
 
-    initial_rows = len(df)
+    original_rows = len(df)
 
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
 
@@ -25,14 +24,10 @@ def clean_nav_data():
 
     df.to_csv(OUTPUT_FILE, index=False)
 
-    print(f"Rows before cleaning : {initial_rows}")
-    print(f"Rows after cleaning  : {len(df)}")
-    print(f"Output saved to      : {OUTPUT_FILE}")
-
-
-def main():
-    clean_nav_data()
+    print(f"Original rows : {original_rows}")
+    print(f"Final rows    : {len(df)}")
+    print(f"Saved to      : {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
-    main()
+    clean_nav()
