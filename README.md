@@ -96,7 +96,7 @@ mutual-fund-analytics/
 │   └── queries.sql   # 10 analysis queries against the loaded tables
 │
 ├── dashboard/
-│   └── (Power BI .pbix goes here)
+│   └── mf_bluestock.pbix
 │
 ├── reports/
 │   ├── data_dictionary.md          # column-level description of every raw file
